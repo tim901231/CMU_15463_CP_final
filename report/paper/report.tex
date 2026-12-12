@@ -1,0 +1,38 @@
+\documentclass[nonacm, acmsmall]{acmart}
+\usepackage{note}	% course research-note template (cirl.sty and friends)
+
+\graphicspath{{../}}	% figures live in report/figures/
+
+\title{Auto-Tuning a Structured-Light 3D Scanner with Optical SGD}
+
+\author{Chung-Ting Tsai}
+\affiliation{%
+	\institution{Carnegie Mellon University}
+	\city{Pittsburgh}
+	\state{Pennsylvania}
+	\country{USA}
+}
+
+\begin{abstract}
+Structured light recovers 3D shape by projecting patterns and finding, for every camera pixel, the projector
+column that lit it. With only a few patterns, the choice of patterns decides how well this works, and the best
+choice depends on the real projector, camera and scene. I re-implemented optical stochastic gradient descent
+(Chen et al., CVPR 2020), which tunes the patterns directly on the hardware by measuring how the captured images
+change when the patterns change. Using a consumer projector and a Nikon D3500, I trained four patterns for
+960 projector columns and tested them on seven unseen scenes. Among all codes that use four images, the learned
+patterns were the most accurate on every scene, 13--21 points ahead of random patterns on most of them. On a plain
+slanted plane they put 96\% of pixels within one column of the ground truth, close to a 12-image Gray code (99.5\%),
+but on dark objects and with a defocused projector they lost much more accuracy than Gray code. I show relative
+depth maps and 3D point clouds of the test scenes and discuss what limited the method in my setup.
+\end{abstract}
+
+\begin{document}
+
+\maketitle
+
+\input{../body}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{../refs}
+
+\end{document}

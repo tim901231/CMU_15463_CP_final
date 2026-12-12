@@ -1,0 +1,82 @@
+{
+ "baseline_gray_K10": {
+  "label": "Gray code 10 bit",
+  "images": 12,
+  "sharp_within1": 0.995257131241954,
+  "defocus_within1": 0.8925740226302595,
+  "sharp_gross": 0.0,
+  "defocus_gross": 0.0
+ },
+ "baseline_gray_K4": {
+  "label": "Gray code 4 bit",
+  "images": 6,
+  "sharp_within1": 0.0600650450572532,
+  "defocus_within1": 0.0630123992140389,
+  "sharp_gross": 0.6140659936310048,
+  "defocus_gross": 0.6048512771868013
+ },
+ "baseline_gray_K7": {
+  "label": "Gray code 7 bit",
+  "images": 9,
+  "sharp_within1": 0.4044650721593604,
+  "defocus_within1": 0.39724913612033336,
+  "sharp_gross": 0.0,
+  "defocus_gross": 0.0
+ },
+ "baseline_mps_K4_p3_period16": {
+  "label": "MPS period 16, ZNCC3",
+  "images": 4,
+  "sharp_within1": 0.17128531743343045,
+  "defocus_within1": 0.2086862253540213,
+  "sharp_gross": 0.8287146825665695,
+  "defocus_gross": 0.7913137746459787
+ },
+ "baseline_mps_K4_p3_period32": {
+  "label": "MPS period 32, ZNCC3",
+  "images": 4,
+  "sharp_within1": 0.31523138424012465,
+  "defocus_within1": 0.33654041601734536,
+  "sharp_gross": 0.6636628497865709,
+  "defocus_gross": 0.650958737041805
+ },
+ "baseline_random_K4_p3": {
+  "label": "Random, ZNCC3",
+  "images": 4,
+  "sharp_within1": 0.7483230571176909,
+  "defocus_within1": 0.3825123653364049,
+  "sharp_gross": 0.24219120536621722,
+  "defocus_gross": 0.5944508435530863
+ },
+ "baseline_sin_K4_p3": {
+  "label": "4-step phase shift, ZNCC3",
+  "images": 4,
+  "sharp_within1": 0.25570838132664814,
+  "defocus_within1": 0.2839623280710075,
+  "sharp_gross": 0.01568534453553764,
+  "defocus_gross": 0.009485737516091877
+ },
+ "exp1_iso200_lr0.02_best": {
+  "label": "Learned (exp1), ZNCC3",
+  "images": 4,
+  "sharp_within1": 0.9366827020800867,
+  "defocus_within1": 0.36164374280100275,
+  "sharp_gross": 0.060505454299071754,
+  "defocus_gross": 0.6330713462971747
+ },
+ "exp2_iso400_avg2_best": {
+  "label": "Learned (exp2), ZNCC3",
+  "images": 4,
+  "sharp_within1": 0.9575852022494749,
+  "defocus_within1": 0.4990853038823769,
+  "sharp_gross": 0.041025814757097365,
+  "defocus_gross": 0.487228131987262
+ },
+ "exp3_objects_best": {
+  "label": "Learned (exp3, objects), ZNCC3",
+  "images": 4,
+  "sharp_within1": 0.9450504776746392,
+  "defocus_within1": 0.5496646114235382,
+  "sharp_gross": 0.05257808794633783,
+  "defocus_gross": 0.4422386340537977
+ }
+}

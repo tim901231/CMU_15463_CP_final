@@ -1,0 +1,27 @@
+# environment / OS
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# raw data kept locally (too large for git)
+runs/
+captures/
+setup_gt.npy
+results/**/*_maps.npz
+results/**/viz/frames/
+
+# course material not for redistribution
+report/Optical_SGD_Proposal.pdf
+report/Research_note_template/
+
+# LaTeX build files
+report/paper/*.aux
+report/paper/*.log
+report/paper/*.bbl
+report/paper/*.blg
+report/paper/*.fdb_latexmk
+report/paper/*.fls
+report/paper/*.out
+report/paper/*.synctex.gz

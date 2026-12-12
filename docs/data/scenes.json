@@ -1,0 +1,557 @@
+{
+ "scenes": [
+  {
+   "id": "scene1_hat",
+   "title": "Cap",
+   "description": "A baseball cap with a printed logo.",
+   "has_depth_comparison": true,
+   "width": 320,
+   "height": 212,
+   "step": 2,
+   "depth_scale": 8,
+   "methods": [
+    {
+     "key": "gt",
+     "label": "Ground truth (phase shifting)",
+     "images": 40,
+     "coverage": 0.9183372641509434
+    },
+    {
+     "key": "exp2",
+     "label": "Learned (exp2)",
+     "images": 4,
+     "coverage": 0.7537293632075471,
+     "within1": 48.6
+    },
+    {
+     "key": "exp1",
+     "label": "Learned (exp1)",
+     "images": 4,
+     "coverage": 0.7556751179245284,
+     "within1": 47.4
+    },
+    {
+     "key": "random",
+     "label": "Random patterns",
+     "images": 4,
+     "coverage": 0.6133549528301887,
+     "within1": 46.8
+    },
+    {
+     "key": "mps32",
+     "label": "Micro phase shifting, period 32",
+     "images": 4,
+     "coverage": 0.7231869103773585,
+     "within1": 38.8
+    },
+    {
+     "key": "sin",
+     "label": "4-step phase shifting",
+     "images": 4,
+     "coverage": 0.9877063679245283,
+     "within1": 5.3
+    },
+    {
+     "key": "gray4",
+     "label": "Gray code, 4 bit",
+     "images": 6,
+     "coverage": 0.9717570754716981,
+     "within1": 4.5
+    },
+    {
+     "key": "gray7",
+     "label": "Gray code, 7 bit",
+     "images": 9,
+     "coverage": 0.9719192216981132,
+     "within1": 39.7
+    },
+    {
+     "key": "gray10",
+     "label": "Gray code, 10 bit",
+     "images": 12,
+     "coverage": 0.9721403301886793,
+     "within1": 78.3
+    }
+   ]
+  },
+  {
+   "id": "scene2_cups",
+   "title": "Three mugs",
+   "description": "Three bright mugs with handles.",
+   "has_depth_comparison": true,
+   "width": 320,
+   "height": 212,
+   "step": 2,
+   "depth_scale": 8,
+   "methods": [
+    {
+     "key": "gt",
+     "label": "Ground truth (phase shifting)",
+     "images": 40,
+     "coverage": 0.9125884433962265
+    },
+    {
+     "key": "exp2",
+     "label": "Learned (exp2)",
+     "images": 4,
+     "coverage": 0.7573555424528302,
+     "within1": 68.4
+    },
+    {
+     "key": "exp1",
+     "label": "Learned (exp1)",
+     "images": 4,
+     "coverage": 0.7638119103773585,
+     "within1": 57.4
+    },
+    {
+     "key": "random",
+     "label": "Random patterns",
+     "images": 4,
+     "coverage": 0.6096255896226415,
+     "within1": 51.7
+    },
+    {
+     "key": "mps32",
+     "label": "Micro phase shifting, period 32",
+     "images": 4,
+     "coverage": 0.7184257075471698,
+     "within1": 25.8
+    },
+    {
+     "key": "sin",
+     "label": "4-step phase shifting",
+     "images": 4,
+     "coverage": 0.9844929245283018,
+     "within1": 3.2
+    },
+    {
+     "key": "gray4",
+     "label": "Gray code, 4 bit",
+     "images": 6,
+     "coverage": 0.958932783018868,
+     "within1": 4.3
+    },
+    {
+     "key": "gray7",
+     "label": "Gray code, 7 bit",
+     "images": 9,
+     "coverage": 0.9602446933962264,
+     "within1": 40.7
+    },
+    {
+     "key": "gray10",
+     "label": "Gray code, 10 bit",
+     "images": 12,
+     "coverage": 0.9601709905660377,
+     "within1": 88.9
+    }
+   ]
+  },
+  {
+   "id": "scene3_figures",
+   "title": "Figures",
+   "description": "Four small anime figures; the two dark ones reflect almost no light.",
+   "has_depth_comparison": true,
+   "width": 320,
+   "height": 212,
+   "step": 2,
+   "depth_scale": 8,
+   "methods": [
+    {
+     "key": "gt",
+     "label": "Ground truth (phase shifting)",
+     "images": 40,
+     "coverage": 0.9159492924528302
+    },
+    {
+     "key": "exp2",
+     "label": "Learned (exp2)",
+     "images": 4,
+     "coverage": 0.7547906839622641,
+     "within1": 52.6
+    },
+    {
+     "key": "exp3",
+     "label": "Learned (exp3, trained with objects)",
+     "images": 4,
+     "coverage": 0.7420548349056604,
+     "within1": 52.2
+    },
+    {
+     "key": "exp1",
+     "label": "Learned (exp1)",
+     "images": 4,
+     "coverage": 0.7719044811320754,
+     "within1": 49.6
+    },
+    {
+     "key": "random",
+     "label": "Random patterns",
+     "images": 4,
+     "coverage": 0.604746462264151,
+     "within1": 37.4
+    },
+    {
+     "key": "mps32",
+     "label": "Micro phase shifting, period 32",
+     "images": 4,
+     "coverage": 0.7125,
+     "within1": 33.7
+    },
+    {
+     "key": "sin",
+     "label": "4-step phase shifting",
+     "images": 4,
+     "coverage": 0.9845666273584905,
+     "within1": 6.2
+    },
+    {
+     "key": "gray4",
+     "label": "Gray code, 4 bit",
+     "images": 6,
+     "coverage": 0.9713885613207547,
+     "within1": 5.2
+    },
+    {
+     "key": "gray7",
+     "label": "Gray code, 7 bit",
+     "images": 9,
+     "coverage": 0.9719781839622641,
+     "within1": 40.6
+    },
+    {
+     "key": "gray10",
+     "label": "Gray code, 10 bit",
+     "images": 12,
+     "coverage": 0.9706367924528302,
+     "within1": 89.2
+    }
+   ]
+  },
+  {
+   "id": "scene4_cups_again",
+   "title": "Mugs, re-placed",
+   "description": "The same mugs in a new arrangement, to check that results repeat.",
+   "has_depth_comparison": true,
+   "width": 320,
+   "height": 212,
+   "step": 2,
+   "depth_scale": 8,
+   "methods": [
+    {
+     "key": "gt",
+     "label": "Ground truth (phase shifting)",
+     "images": 40,
+     "coverage": 0.9084021226415094
+    },
+    {
+     "key": "exp2",
+     "label": "Learned (exp2)",
+     "images": 4,
+     "coverage": 0.7486143867924528,
+     "within1": 69.5
+    },
+    {
+     "key": "exp3",
+     "label": "Learned (exp3, trained with objects)",
+     "images": 4,
+     "coverage": 0.7409640330188679,
+     "within1": 70.2
+    },
+    {
+     "key": "exp1",
+     "label": "Learned (exp1)",
+     "images": 4,
+     "coverage": 0.7670695754716981,
+     "within1": 62.7
+    },
+    {
+     "key": "random",
+     "label": "Random patterns",
+     "images": 4,
+     "coverage": 0.6105542452830188,
+     "within1": 56.2
+    },
+    {
+     "key": "mps32",
+     "label": "Micro phase shifting, period 32",
+     "images": 4,
+     "coverage": 0.708932783018868,
+     "within1": 25.8
+    },
+    {
+     "key": "sin",
+     "label": "4-step phase shifting",
+     "images": 4,
+     "coverage": 0.980188679245283,
+     "within1": 3.6
+    },
+    {
+     "key": "gray4",
+     "label": "Gray code, 4 bit",
+     "images": 6,
+     "coverage": 0.9561615566037736,
+     "within1": 5.0
+    },
+    {
+     "key": "gray7",
+     "label": "Gray code, 7 bit",
+     "images": 9,
+     "coverage": 0.9578419811320755,
+     "within1": 39.7
+    },
+    {
+     "key": "gray10",
+     "label": "Gray code, 10 bit",
+     "images": 12,
+     "coverage": 0.9583726415094339,
+     "within1": 87.4
+    }
+   ]
+  },
+  {
+   "id": "scene5_dark_hat",
+   "title": "Dark hat",
+   "description": "A very dark hat: hard for every 4-image code. Scored only where the ground truth works (17% of the hat).",
+   "has_depth_comparison": true,
+   "width": 320,
+   "height": 212,
+   "step": 2,
+   "depth_scale": 8,
+   "methods": [
+    {
+     "key": "gt",
+     "label": "Ground truth (phase shifting)",
+     "images": 40,
+     "coverage": 0.8723614386792453
+    },
+    {
+     "key": "exp2",
+     "label": "Learned (exp2)",
+     "images": 4,
+     "coverage": 0.734876179245283,
+     "within1": 34.9
+    },
+    {
+     "key": "exp3",
+     "label": "Learned (exp3, trained with objects)",
+     "images": 4,
+     "coverage": 0.7186762971698113,
+     "within1": 35.9
+    },
+    {
+     "key": "exp1",
+     "label": "Learned (exp1)",
+     "images": 4,
+     "coverage": 0.7568248820754717,
+     "within1": 37.8
+    },
+    {
+     "key": "random",
+     "label": "Random patterns",
+     "images": 4,
+     "coverage": 0.6085495283018868,
+     "within1": 19.6
+    },
+    {
+     "key": "mps32",
+     "label": "Micro phase shifting, period 32",
+     "images": 4,
+     "coverage": 0.7013266509433962,
+     "within1": 13.0
+    },
+    {
+     "key": "sin",
+     "label": "4-step phase shifting",
+     "images": 4,
+     "coverage": 0.9769162735849056,
+     "within1": 6.7
+    },
+    {
+     "key": "gray4",
+     "label": "Gray code, 4 bit",
+     "images": 6,
+     "coverage": 0.9635760613207547,
+     "within1": 4.8
+    },
+    {
+     "key": "gray7",
+     "label": "Gray code, 7 bit",
+     "images": 9,
+     "coverage": 0.9633254716981132,
+     "within1": 26.7
+    },
+    {
+     "key": "gray10",
+     "label": "Gray code, 10 bit",
+     "images": 12,
+     "coverage": 0.9618661556603774,
+     "within1": 93.0
+    }
+   ]
+  },
+  {
+   "id": "scene6_plane",
+   "title": "Slanted plane",
+   "description": "Plain grey cardboard leaning against the board.",
+   "has_depth_comparison": false,
+   "width": 320,
+   "height": 212,
+   "step": 2,
+   "depth_scale": 8,
+   "methods": [
+    {
+     "key": "gt",
+     "label": "Ground truth (phase shifting)",
+     "images": 40,
+     "coverage": 0.9121757075471698
+    },
+    {
+     "key": "exp2",
+     "label": "Learned (exp2)",
+     "images": 4,
+     "coverage": 0.7727446933962264,
+     "within1": 95.8
+    },
+    {
+     "key": "exp3",
+     "label": "Learned (exp3, trained with objects)",
+     "images": 4,
+     "coverage": 0.7571786556603773,
+     "within1": 94.5
+    },
+    {
+     "key": "exp1",
+     "label": "Learned (exp1)",
+     "images": 4,
+     "coverage": 0.7898142688679245,
+     "within1": 93.7
+    },
+    {
+     "key": "random",
+     "label": "Random patterns",
+     "images": 4,
+     "coverage": 0.6348761792452831,
+     "within1": 74.8
+    },
+    {
+     "key": "mps32",
+     "label": "Micro phase shifting, period 32",
+     "images": 4,
+     "coverage": 0.7214770047169812,
+     "within1": 31.5
+    },
+    {
+     "key": "sin",
+     "label": "4-step phase shifting",
+     "images": 4,
+     "coverage": 0.9840212264150944,
+     "within1": 25.6
+    },
+    {
+     "key": "gray4",
+     "label": "Gray code, 4 bit",
+     "images": 6,
+     "coverage": 0.9662146226415095,
+     "within1": 6.0
+    },
+    {
+     "key": "gray7",
+     "label": "Gray code, 7 bit",
+     "images": 9,
+     "coverage": 0.9658608490566037,
+     "within1": 40.4
+    },
+    {
+     "key": "gray10",
+     "label": "Gray code, 10 bit",
+     "images": 12,
+     "coverage": 0.9671875,
+     "within1": 99.5
+    }
+   ]
+  },
+  {
+   "id": "scene7_plane_defocus",
+   "title": "Plane, projector defocused",
+   "description": "Same plane, projector focus ring turned until 4-pixel stripes vanished. Patterns were not re-trained.",
+   "has_depth_comparison": false,
+   "width": 320,
+   "height": 212,
+   "step": 2,
+   "depth_scale": 8,
+   "methods": [
+    {
+     "key": "gt",
+     "label": "Ground truth (phase shifting)",
+     "images": 40,
+     "coverage": 0.9120872641509434
+    },
+    {
+     "key": "exp2",
+     "label": "Learned (exp2)",
+     "images": 4,
+     "coverage": 0.6334905660377359,
+     "within1": 49.9
+    },
+    {
+     "key": "exp3",
+     "label": "Learned (exp3, trained with objects)",
+     "images": 4,
+     "coverage": 0.5950176886792453,
+     "within1": 55.0
+    },
+    {
+     "key": "exp1",
+     "label": "Learned (exp1)",
+     "images": 4,
+     "coverage": 0.5952682783018868,
+     "within1": 36.2
+    },
+    {
+     "key": "random",
+     "label": "Random patterns",
+     "images": 4,
+     "coverage": 0.4720813679245283,
+     "within1": 38.3
+    },
+    {
+     "key": "mps32",
+     "label": "Micro phase shifting, period 32",
+     "images": 4,
+     "coverage": 0.7397405660377359,
+     "within1": 33.7
+    },
+    {
+     "key": "sin",
+     "label": "4-step phase shifting",
+     "images": 4,
+     "coverage": 0.9868808962264151,
+     "within1": 28.4
+    },
+    {
+     "key": "gray4",
+     "label": "Gray code, 4 bit",
+     "images": 6,
+     "coverage": 0.9695017688679245,
+     "within1": null
+    },
+    {
+     "key": "gray7",
+     "label": "Gray code, 7 bit",
+     "images": 9,
+     "coverage": 0.969310141509434,
+     "within1": 39.7
+    },
+    {
+     "key": "gray10",
+     "label": "Gray code, 10 bit",
+     "images": 12,
+     "coverage": 0.9693691037735849,
+     "within1": 89.3
+    }
+   ]
+  }
+ ]
+}

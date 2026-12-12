@@ -1,0 +1,463 @@
+% ---------------------------------------------------------------------------
+% Report body. Paste/\input this into the course Overleaf "research note" template.
+% Figures are expected in figures/ (run report/collect_figures.sh to fill it).
+% Lines marked TODO still need your input (rig photo).
+% ---------------------------------------------------------------------------
+
+\section{Introduction}
+
+Structured light is one of the simplest ways to measure 3D shape: a projector shines a
+known pattern onto the scene, a camera takes a picture, and for every camera pixel we figure
+out which projector column lit it. Once we know this \emph{correspondence}, depth follows from
+triangulation, just like in stereo. The hard part is choosing the patterns. Classic codes such as
+Gray code or multi-frequency phase shifting work very well, but they need many images. If we only
+want to project a handful of patterns (for example to scan faster, or to scan something that moves),
+it is not obvious which patterns are best, and the answer depends on the projector, the camera,
+the optics and even the scene.
+
+In this project I re-implemented and evaluated \emph{Auto-Tuning Structured Light by Optical
+Stochastic Gradient Descent} by Chen et al.~\cite{chen2020autotuning}. The idea of the paper is to
+treat the projector patterns as parameters and optimize them directly on the real hardware. The
+gradient of the reconstruction error with respect to the patterns needs the derivative of the
+captured image with respect to the projected pattern. The paper measures this derivative
+\emph{optically}, by projecting slightly changed patterns and looking at how the image changes.
+This way the optimization automatically adapts to everything the real system does
+(defocus, gamma, noise, ambient light, the camera's response), without having to model any of it.
+
+I built the whole pipeline from scratch with a consumer projector and a Nikon D3500 DSLR,
+trained patterns for $K=4$ images, and compared them with fixed codes on several real scenes.
+My main contributions are:
+\begin{itemize}
+  \item A working implementation of optical SGD on low-cost hardware: projector control,
+        DSLR live-view capture, optical Jacobian measurement, a differentiable ZNCC decoder,
+        and phase-shifting ground truth.
+  \item Simulation experiments that check the implementation and show which design choices matter
+        (most importantly, the optically measured Jacobian).
+  \item Real experiments: three training runs (two on a textured board, one on a scene with objects), and
+        tests on seven unseen scenes (a cap, mugs, figures, a dark hat, a slanted plane, and the plane with the
+        projector defocused) against random patterns, micro phase shifting, single-frequency phase shifting
+        and Gray code.
+  \item 3D output: relative depth maps and 3D point clouds of every test scene.
+\end{itemize}
+
+\paragraph{Goals from the proposal.} My proposal set four minimum goals: (1) a stable capture pipeline with
+conventional structured-light baselines, (2) optical derivative estimation and pattern optimization for four
+captures with a simple, fixed decoder, (3) an evaluation of learned versus unoptimized and conventional
+patterns with the same capture budget on held-out scenes, and (4) code, 3D results, this report and a video.
+All four were reached. One planned step changed: I did not do a geometric camera--projector calibration, so the
+3D results are \emph{relative} depth (Section~\ref{sec:3d}) instead of metric point clouds. All code was written
+for this project; no existing Optical SGD code was used. Of the two stretch goals, I did a projector defocus
+experiment (evaluation only, without re-training; Section~\ref{sec:defocus}) but did not compare different
+pattern counts or train the decoder beyond its response curve.
+
+\section{Background}
+
+\subsection{Structured light with a few patterns}
+
+Let the projector have $N$ columns. We project $K$ patterns $c_1,\dots,c_K$, where each pattern is a
+1D vector of $N$ intensities in $[0,1]$ (every projector row shows the same values, so only the
+column is coded). Stacking them gives a $K\times N$ matrix, and column $n$ of this matrix is the
+\emph{code} of projector column $n$. The camera captures $K$ images, so every camera pixel $q$
+observes a $K$-dimensional vector $\mathbf{i}_q$. Decoding means finding the projector column whose
+code best matches $\mathbf{i}_q$. With many patterns (e.g.\ 40 phase-shifted sinusoids) this is easy.
+With $K=4$ there are only four numbers per pixel to tell $N=960$ columns apart, so the choice of
+codes really matters.
+
+\subsection{ZNCC decoding}
+
+Following the paper, I decode with zero-mean normalized cross-correlation (ZNCC). For a pixel, the
+observation and every candidate code are made zero-mean and unit-length, and the decoder picks the
+column with the highest correlation. Normalizing removes the unknown albedo and ambient light of each
+pixel. Two refinements from the paper are included:
+\begin{itemize}
+  \item \textbf{Neighbourhood (ZNCC$p$):} the observation of a pixel is extended with its neighbours
+        along the row, and each code with the codes of the neighbouring columns. With $p=3$ every match
+        uses 12 numbers instead of 4, which makes it much harder to confuse two columns.
+  \item \textbf{Learned response curve:} before the correlation, the projected intensities are passed
+        through a monotonic piecewise-linear curve (32 segments) that is trained together with the
+        patterns. It plays the role of the unknown projector gamma.
+\end{itemize}
+
+To make decoding differentiable, the hard ``pick the best column'' is replaced by a softmax over all
+columns with temperature $\tau=200$. The training loss is the expected error penalty under this
+softmax (Eq.~16 in the paper). I mainly use the 0-tolerance penalty: the loss is the probability of
+not picking exactly the right column.
+
+\subsection{Optical stochastic gradient descent}
+
+The loss depends on the patterns in two ways: directly, through the codes the decoder compares
+against, and indirectly, through the captured images. By the chain rule,
+\begin{equation}
+  \frac{dL}{dc} \;=\; \frac{\partial L}{\partial c} \;+\; \frac{\partial L}{\partial \mathbf{i}}\,
+  \frac{\partial \mathbf{i}}{\partial c}.
+\end{equation}
+The first term and $\partial L/\partial \mathbf{i}$ come from automatic differentiation of the decoder.
+The second factor, $J=\partial\mathbf{i}/\partial c$, is the \emph{image Jacobian}: how each camera pixel
+changes when one projector column changes. Nobody knows this function exactly (it includes defocus,
+inter-reflections, the camera response, etc.), so the paper measures it optically. Pattern $c$ is
+projected, then $c+h\,a$ for a few perturbation patterns $a$, and finite differences of the captured
+images give $J$. Because a camera pixel is only affected by projector columns near its correspondence,
+$J$ is very sparse. The paper uses this to measure a band of $B$ columns around each pixel's match
+with only $B$ extra images (every perturbation pattern lights every $B$-th column).
+
+Training then works like normal SGD, except that every ``forward pass'' is a real capture:
+project the current patterns, capture the images, decode, compute the loss against the ground-truth
+correspondence, measure the Jacobian, and update the patterns. Ground truth comes from a slow but
+reliable method (multi-frequency phase shifting) that is measured on the same scene.
+
+\section{Implementation}
+
+\subsection{Hardware setup}
+
+% TODO: add a photo of the rig (phone photo of projector + camera + board).
+\begin{itemize}
+  \item \textbf{Projector:} a consumer ``S2-TEK'' projector at $1920\times1080$, connected to a MacBook as an
+        extended display. Patterns are drawn in a full-screen OpenCV window.
+  \item \textbf{Camera:} Nikon D3500 controlled over USB with libgphoto2. I use its live-view stream
+        ($640\times424$ JPEG) instead of taking full photos: it is fast (about 25 frames/s) and does not wear out
+        the shutter. The camera is in manual mode (1/30\,s, f/5.3, ISO 400, manual focus).
+  \item \textbf{Scene:} a wall about 1\,m from the projector, covered with a printed random texture
+        (16 sheets) so that every part of the image has detail. Test objects are placed on a shelf in front of it.
+  \item \textbf{Resolution:} each pattern column is 2 projector pixels wide, so $N=960$ columns.
+        One column covers about 0.7 camera pixels.
+\end{itemize}
+
+\subsection{Software}
+
+Everything is written in Python with NumPy, OpenCV and PyTorch. The main parts are:
+\begin{itemize}
+  \item \textbf{Capture:} show a pattern, wait for the projector and camera latency (0.36\,s, measured),
+        discard one frame, then average one or two frames.
+  \item \textbf{Ground truth:} phase shifting with 5 periods (1920, 480, 120, 30 and 8 columns) and 8 shifts each,
+        so 40 patterns, every one averaged over 2 frames. The phase is unwrapped from coarse to fine.
+        Pixels with low signal or inconsistent phases are marked invalid. Measuring it twice gives a
+        median difference of only 0.007--0.024 columns, so it is a reliable reference.
+  \item \textbf{Optical Jacobian:} $B=7$ columns around each pixel's correspondence, step $h=0.1$. Where
+        $c+h$ would clip at 1, the step goes the other way. In simulation, the measured Jacobian matches the
+        true one exactly when there is no noise.
+  \item \textbf{Training loop:} every iteration captures the $K$ patterns, decodes a random 15\% of the rows,
+        and updates the patterns with RMSprop (learning rate 0.02). The patterns are circularly shifted by a
+        random amount every 15 iterations, at which point the Jacobian is re-measured. Ground truth is
+        re-measured every 50 iterations. After every step the patterns are low-pass filtered (to half of
+        Nyquist) and clipped to $[0,1]$, so that they stay projectable.
+  \item \textbf{Simulator:} a simulated projector--camera pair (gamma 2.2, defocus blur, textured albedo,
+        noise and 8-bit quantization) to debug everything before using the hardware.
+\end{itemize}
+
+\subsection{Practical problems}
+
+A few things took more time than expected and are worth sharing:
+\begin{itemize}
+  \item The OpenCV window first opened on the laptop screen. It has to be moved onto the projector's display
+        \emph{before} switching to full screen.
+  \item macOS has a background service that grabs every camera connected over USB; it has to be stopped
+        before libgphoto2 can talk to the camera.
+  \item Camera settings matter a lot. At ISO 200 the dark parts of the board gave only about 32/255 signal and
+        training became unstable. ISO 400 doubled that while keeping clipping at 0.2\%.
+  \item The D3500 live view stops every few minutes, and sometimes the whole USB connection hangs. I added
+        automatic reconnection (31 reconnects in one 36-minute training run, all recovered) and a
+        watchdog that stops a run if the camera freezes. Every battery swap reset the ISO (to 12800) and once
+        also the focus, so before each capture I checked the exposure and the image sharpness against an earlier
+        capture.
+  \item To capture a test scene, I project all methods and the ground truth in one camera session (about 5
+        minutes for 10 methods). This avoids most camera hangs, which happened when the camera was opened.
+\end{itemize}
+
+\section{Experiments}
+
+All accuracy numbers report, among pixels with valid ground truth, the percentage decoded to the
+\textbf{exact} column (error $\le 0.5$), \textbf{within one column} (error $\le 1.5$), and the mean absolute error
+(MAE) in columns. Unless stated otherwise, every method uses $K=4$ images and the ZNCC3 decoder.
+
+\subsection{Simulation}
+
+Table~\ref{tab:sim} shows results on a simulated board that was not used for training.
+Optical SGD clearly beats the baselines, and the ablation without the Jacobian term
+(only the direct term $\partial L/\partial c$) does much worse: the optical Jacobian is the key part of the method.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Method ($N=320$, $K=4$) & Exact & $\le$1 col & MAE \\
+\midrule
+4-step phase shift (sinusoids) & 17.1\% & 50.9\% & 1.62 \\
+Micro phase shifting, period 16 & 49.3\% & 52.4\% & 9.45 \\
+Random band-limited patterns & 58.7\% & 66.9\% & 27.3 \\
+\textbf{Optical SGD} & \textbf{86.8\%} & \textbf{96.7\%} & 3.04 \\
+Optical SGD, L1 penalty & 68.3\% & 94.0\% & \textbf{0.81} \\
+Optical SGD \emph{without} Jacobian & 30.6\% & 55.4\% & 34.8 \\
+\bottomrule
+\end{tabular}
+\caption{Simulation, unseen board. The L1 penalty trades exact matches for smaller errors.}
+\label{tab:sim}
+\end{table}
+
+Two other simulation tests helped choose settings for the real system ($N=960$):
+\begin{itemize}
+  \item \textbf{Learning rate.} After 500 iterations, learning rates 0.001 / 0.005 / 0.02 gave 31.1\% / 67.1\% / 76.7\%
+        exact. With a small learning rate the patterns stay at low contrast for a long time. I use 0.02.
+  \item \textbf{How to keep patterns valid.} Low-pass filtering and clipping the whole pattern after each step
+        (93.0\%) worked better than filtering only the update (88.0\%).
+\end{itemize}
+
+\subsection{Training on the real system}
+
+I trained twice on the textured board (Fig.~\ref{fig:training}) and once on a scene with objects:
+\begin{itemize}
+  \item \textbf{exp1:} ISO 200, one frame per capture, learning rate halved every 350 iterations, 1000 iterations
+        (57 minutes, about 6900 captures).
+  \item \textbf{exp2:} ISO 400, two frames averaged for every capture and Jacobian, constant learning rate,
+        400 iterations (36 minutes, about 2800 captures).
+  \item \textbf{exp3:} same settings as exp2, but trained on a scene with objects in front of the board: a
+        tilted book, a black cup, a white ball and a black pot (Fig.~\ref{fig:scenes}, first image). The idea was to
+        see whether training on more varied surfaces helps on new objects.
+\end{itemize}
+Both runs start from random patterns at about 14\% exact and pass 60\% within a few iterations. exp1 peaked
+around iteration 160 and then slowly got worse after the learning rate was halved: the patterns lost contrast,
+probably because noisy Jacobians at low signal pushed them in random directions. exp2 converged within about
+40 iterations and stayed flat at 65--69\% until the end. I keep the best snapshot (by full-frame accuracy)
+of each run. exp3 behaved like exp2: it reached 66\% after 10 iterations and its best snapshot (iteration 280)
+had 69.8\% exact on its own training scene.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/exp2_curves.png}
+  \caption{exp2 training. Left: loss (Eq.~16). Right: full-frame accuracy of the current patterns. Most of the
+  improvement happens in the first 40 iterations (about 4 minutes).}
+  \label{fig:training}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/exp2_snapshots.png}
+  \caption{Patterns, captured image and error map at several iterations of exp2 (compare Fig.~6 of the paper).}
+  \label{fig:snapshots}
+\end{figure}
+
+Table~\ref{tab:board} compares all patterns on the training board with fresh ground truth.
+The learned patterns get 65\% exact, 18 points more than random patterns with the same decoder.
+For reference, the paper reports 67\% for its ZNCC decoder with $K=5$ on its own scene, so this result is
+in a similar range. Interestingly, exp1's patterns do just as well as exp2's when they are tested at ISO 400:
+the gain from exp1 to exp2 came from the extra light, not from better training.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Patterns (training board, $K=4$) & Exact & $\le$1 col & MAE \\
+\midrule
+\textbf{Learned, exp2} & \textbf{65.2\%} & 75.1\% & 52.4 \\
+Learned, exp1 & 65.0\% & \textbf{75.2\%} & 52.4 \\
+Random band-limited & 47.3\% & 54.7\% & 111.9 \\
+Micro phase shifting, period 32 & 12.4\% & 23.7\% & 65.8 \\
+Micro phase shifting, period 16 & 11.8\% & 14.1\% & 50.5 \\
+4-step phase shift & 2.2\% & 6.9\% & \textbf{12.8} \\
+\bottomrule
+\end{tabular}
+\caption{Real results on the training board (ISO 400).}
+\label{tab:board}
+\end{table}
+
+\textbf{Where do errors happen?} Almost all errors are on the dark cells of the printed texture, where the
+camera gets little signal (Fig.~\ref{fig:errors}). Bright areas, the white gaps between sheets and even the
+glare region are decoded correctly.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.49\linewidth]{figures/board_errors_learned.png}\hfill
+  \includegraphics[width=0.49\linewidth]{figures/board_errors_random.png}
+  \caption{Error maps on the training board: learned patterns (left) and random patterns (right).
+  Green: exact, yellow: off by one, red: wrong, black: no ground truth. Errors follow the dark texture cells.}
+  \label{fig:errors}
+\end{figure}
+
+\textbf{Note on micro phase shifting (MPS).} MPS~\cite{gupta2012mps} does much worse here than in the paper
+(52\%). With only $K=4$ images, MPS has one frequency with three shifts plus a single image of a second
+frequency, so each column's code has a near ``mirror'' twin. With a ZNCC decoder (not MPS's own decoder), this
+ambiguity gets worse as $N$ grows: in simulation it reaches 49\% at $N=320$ but only 22--29\% at $N=960$.
+So my MPS numbers should be read as ``MPS-style patterns with a ZNCC decoder'', not as a faithful MPS result.
+
+\subsection{Unseen scenes and comparison with fixed codes}
+
+To test generalization I captured seven scenes that were never used in training (Fig.~\ref{fig:scenes}): a
+baseball cap, three mugs, four small figures, the mugs again in a new arrangement, a very dark hat, a slanted plain
+cardboard plane, and the same plane with the projector out of focus. For every scene I captured all methods in one
+session and measured ground truth on the same scene at the start and at the end. In every scene the two ground-truth
+measurements agreed to within 0.03 columns (median), so nothing moved during a capture. I also added
+\textbf{Gray code}, the most common fixed code, with 4, 7 and 10 bits, decoded the standard way (each image is
+thresholded against an all-white and an all-black capture, so it uses two extra images).
+
+To score objects separately from the board, I fit a smooth surface to the ground-truth correspondence on the
+part of the board above the objects and extend it downward. Pixels that differ from this surface by more than
+4 columns are labelled ``object'' (magenta in Fig.~\ref{fig:scenes}). The same surface gives the relative depth in
+Section~\ref{sec:3d}. The dark hat is an exception: the hat reflects so little light (contrast 0.07 against 0.57 on
+the board) that even the 40-pattern ground truth works on only 17\% of it, so I scored the 2{,}540 hat pixels that do
+have ground truth inside a box around the hat.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/scenes_overview.png}
+  \caption{The exp3 training scene and the seven unseen test scenes under white light. Magenta: pixels that were
+  automatically labelled as object and used for scoring (for the dark hat, the box).}
+  \label{fig:scenes}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lr|rrrrrr}
+\toprule
+Method & Images & 1: cap & 2: mugs & 3: figures & 4: mugs & 5: dark hat & 6: plane \\
+\midrule
+Gray code, 10 bit & 12 & \textbf{78.3\%} & \textbf{88.9\%} & \textbf{89.2\%} & \textbf{87.4\%} & \textbf{93.0\%} & \textbf{99.5\%} \\
+Gray code, 7 bit & 9 & 39.7\% & 40.7\% & 40.6\% & 39.7\% & 26.7\% & 40.4\% \\
+\midrule
+Learned (exp2) & 4 & \textbf{48.6\%} & \textbf{68.4\%} & \textbf{52.6\%} & 69.5\% & 34.9\% & \textbf{95.8\%} \\
+Learned (exp3, objects) & 4 & -- & -- & 52.2\% & \textbf{70.2\%} & 35.9\% & 94.5\% \\
+Learned (exp1) & 4 & 47.4\% & 57.4\% & 49.6\% & 62.7\% & \textbf{37.8\%} & 93.7\% \\
+Random & 4 & 46.8\% & 51.7\% & 37.4\% & 56.2\% & 19.6\% & 74.8\% \\
+MPS, period 32 & 4 & 38.8\% & 25.8\% & 33.7\% & 25.8\% & 13.0\% & 31.5\% \\
+MPS, period 16 & 4 & 15.9\% & 16.8\% & 16.8\% & 16.7\% & 8.2\% & 17.1\% \\
+4-step phase shift & 4 & 5.3\% & 3.2\% & 6.2\% & 3.6\% & 6.7\% & 25.6\% \\
+Gray code, 4 bit & 6 & 4.5\% & 4.3\% & 5.2\% & 5.0\% & 4.8\% & 6.0\% \\
+\bottomrule
+\end{tabular}
+\caption{Percentage of object pixels whose depth (correspondence) is within 1 projector column of the ground truth,
+on the unseen scenes. Bold: best overall, and best among the methods with 4 images. exp3 was trained after scenes 1
+and 2 were captured. Gray code uses two extra reference images.}
+\label{tab:scenes}
+\end{table*}
+
+Table~\ref{tab:scenes} gives the main results. A few things stand out:
+\begin{itemize}
+  \item \textbf{With the same budget of 4 images, the learned patterns are the best} on every scene, 13--21 points
+        ahead of random patterns with the same decoder on all scenes except the cap (2 points). Gray code with 4 bits only has 16 stripes, so it
+        cannot tell 960 columns apart; single-frequency phase shifting has the same problem.
+  \item \textbf{A longer fixed code is still better.} 10-bit Gray code (12 images) puts 78--99\% of object pixels
+        within one column. This matches the paper's framing: auto-tuning is about getting the most out of very
+        few patterns, not about beating long codes.
+  \item \textbf{On a plain surface, 4 learned patterns come close to 12 Gray-code images.} On the grey cardboard
+        plane the learned patterns reach 96\% within one column against 99.5\% for 10-bit Gray code, and random
+        patterns only 75\%. I also fitted a plane to each method's own decoded columns (with RANSAC, without using the
+        ground truth): where the learned patterns decode, their points scatter around the plane by 0.53 columns
+        RMS, about the same as 10-bit Gray code (0.64).
+  \item \textbf{Dark surfaces are the main weakness.} On the dark hat all 4-image codes drop to about half of their
+        accuracy on the mugs (learned 35--38\%), while Gray code is barely affected (93\%). Gray code only has to
+        decide ``bright or dark'' for every pixel, which still works with little light. ZNCC decoding with 4 images
+        has to tell 960 columns apart from small brightness differences, which noise easily hides. The same
+        explains the errors on the dark cells of the board (Fig.~\ref{fig:errors}).
+  \item \textbf{The errors look different.} Gray-code errors are small steps (at most half a stripe). ZNCC errors
+        are all-or-nothing: a pixel is either right or matched to a completely wrong column.
+  \item \textbf{Training on objects (exp3) did not help.} exp3 is within about 1.5 points of exp2 on every scene
+        it was tested on. Together with the result on the plane, this suggests that what the patterns learn is mostly about
+        the projector and camera (blur, response, noise), not about the particular surfaces in the training scene.
+  \item \textbf{The results repeat.} Scenes 2 and 4 use the same mugs in different positions; exp2 got 68.4\% and
+        69.5\%, random 51.7\% and 56.2\%.
+\end{itemize}
+
+\subsection{Projector defocus}
+\label{sec:defocus}
+
+The paper's main argument for optical auto-tuning is that the patterns adapt to the real optics, including
+defocus. As a small version of this experiment, I left the plane in place and turned the projector's focus ring
+until thin stripes were washed out: stripes with a 4-pixel period kept 0\% of their contrast on the plane, 16-pixel
+stripes kept 64\%. I did not re-train; I only re-tested the existing patterns. Turning the focus ring also zoomed the
+projected image by a few columns, so each capture is scored against its own ground truth, measured with the projector
+defocused (phase shifting is robust to blur because blurring a sine wave only lowers its contrast).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Method & Images & Sharp & Defocused \\
+\midrule
+Gray code, 10 bit & 12 & 99.5\% & 89.3\% \\
+Learned (exp3) & 4 & 94.5\% & 55.0\% \\
+Learned (exp2) & 4 & 95.8\% & 49.9\% \\
+Gray code, 7 bit & 9 & 40.4\% & 39.7\% \\
+Random & 4 & 74.8\% & 38.3\% \\
+Learned (exp1) & 4 & 93.7\% & 36.2\% \\
+MPS, period 32 & 4 & 31.5\% & 33.7\% \\
+4-step phase shift & 4 & 25.6\% & 28.4\% \\
+\bottomrule
+\end{tabular}
+\caption{Projector defocus on the slanted plane: pixels within one column of the ground truth.}
+\label{tab:defocus}
+\end{table}
+
+Table~\ref{tab:defocus} shows that all ZNCC-decoded codes lose a lot: the learned patterns drop from about 95\% to
+36--55\%. Gray code loses only 10 points, because only its finest bit is affected. This is not a failure of the idea:
+the learned patterns were tuned for the sharp projector, and the ZNCC decoder compares the captured codes with the
+\emph{projected} patterns, which no longer match after blurring. The optical SGD answer would be to re-train under
+the new focus, which is exactly the situation optical auto-tuning is designed for. I did not have time to do this,
+so it remains the most interesting next experiment.
+
+\subsection{3D output}
+\label{sec:3d}
+
+Without calibration, I compute \emph{relative depth}: the decoded projector column minus the fitted board surface.
+It is zero on the board and grows the further a point sticks out towards the camera (for small depths it is roughly
+proportional to the distance in front of the board). The units are projector columns, not millimetres. Getting metric
+depth would need a full camera--projector calibration, which I left for future work. Fig.~\ref{fig:depth} shows the
+relative depth of the mugs for every method and Fig.~\ref{fig:3d} 3D point clouds of three scenes. The front of the
+cap, the mugs and the figures sit about 90--120 columns in front of the board, and their curved shapes are clearly
+visible. Rotating versions of these point clouds are shown in the video. With 4 learned patterns the overall
+shape is right, but there are holes and speckles where decoding failed (dark logos, shadows near edges, thin handles).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/scene2_depth_comparison.png}
+  \caption{Relative depth of the mugs for every method on the same colour scale. White marks impossible depths
+  (gross decoding errors).}
+  \label{fig:depth}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.49\linewidth]{figures/scene1_3d.png}\hfill
+  \includegraphics[width=0.49\linewidth]{figures/scene2_3d.png}\\[2pt]
+  \includegraphics[width=0.49\linewidth]{figures/scene3_3d.png}
+  \caption{3D point clouds (relative depth) of the cap, the mugs and the figures. Left in each: ground truth from 40 patterns;
+  right: learned patterns, 4 images, with a $5\times5$ median filter.}
+  \label{fig:3d}
+\end{figure*}
+
+\section{Discussion and limitations}
+
+\begin{itemize}
+  \item \textbf{Signal level matters more than training details.} Going from ISO 200 to ISO 400 helped more than any
+        change to the optimization. Optical SGD can only work with the light it gets; on dark surfaces (the dark hat,
+        the dark cells of the board) 4-image codes cannot be decoded reliably whatever their shape, while a binary
+        code such as Gray code still works.
+  \item \textbf{The patterns are tuned to the optics, not to the scene.} Training with objects in the scene (exp3)
+        gave the same accuracy as training on the flat board, and patterns trained on the board reached 96\% on a
+        plain plane. Changing the optics (defocus) on the other hand hurt the learned patterns a lot. This fits
+        the paper's view that the patterns should be re-tuned whenever the hardware setup changes.
+  \item \textbf{Simple decoder.} I only used the ZNCC decoder; the paper's best results use a small learned neural
+        network on top (ZNCC-NN), which would likely help with the all-or-nothing errors.
+  \item \textbf{Hardware limits.} Live view gives only $640\times424$ JPEG images, so the camera has fewer pixels than
+        there are projector columns, and JPEG compression adds noise. Full-resolution RAW captures would be better but
+        much slower.
+  \item \textbf{Relative depth only.} Without calibration the 3D output is in projector-column units.
+  \item \textbf{Single runs.} Each training configuration was run once; repeated evaluations on the same scene agree
+        within about 1 point, but training runs could vary more.
+\end{itemize}
+
+\section{Conclusion}
+
+I re-implemented optical stochastic gradient descent for structured light on a consumer projector and a DSLR.
+Simulation confirmed that the optically measured Jacobian is essential, and on the real system the learned 4-image
+patterns reached 65\% exact correspondence on the training board, close to the paper's ZNCC results. Among
+methods that project 4 images, the learned patterns were the most accurate on all seven unseen scenes, and on a plain
+plane they came close to a 12-image Gray code (96\% against 99.5\% within one column). Gray code was still clearly
+better on dark and textured objects. The method's strength is getting the most out of very few patterns; its main
+weaknesses in my setup were low signal on dark surfaces and sensitivity to changes in the optics after training.
+Natural next steps are re-training under defocus, adding the neural decoder, and calibrating the system to get
+metric depth.
+
+% References (BibTeX entries in report/refs.bib):
+%   chen2020autotuning, gupta2012mps, (optionally) salvi2004, gupta2013structured

@@ -1,0 +1,93 @@
+{
+ "plane_pixels": 29518,
+ "methods": {
+  "ground_truth": {
+   "label": "Ground truth (40 patterns)",
+   "images": 40,
+   "median_abs": 0.34031576052603896,
+   "rms_inliers": 0.4255766008641098,
+   "within1": 1.0,
+   "gross": 0.0
+  },
+  "exp3_objects_best": {
+   "label": "Learned (exp3, objects), ZNCC3",
+   "images": 4,
+   "median_abs": 0.39672169080000685,
+   "rms_inliers": 0.5314185711928178,
+   "within1": 0.9436614946812114,
+   "gross": 0.05261196558032387
+  },
+  "exp2_iso400_avg2_best": {
+   "label": "Learned (exp2), ZNCC3",
+   "images": 4,
+   "median_abs": 0.3915548587264084,
+   "rms_inliers": 0.5326371157313782,
+   "within1": 0.9561623416220612,
+   "gross": 0.041059692391083404
+  },
+  "exp1_iso200_lr0.02_best": {
+   "label": "Learned (exp1), ZNCC3",
+   "images": 4,
+   "median_abs": 0.3993425941863791,
+   "rms_inliers": 0.5473613405921512,
+   "within1": 0.935361474354631,
+   "gross": 0.060505454299071754
+  },
+  "baseline_random_K4_p3": {
+   "label": "Random, ZNCC3",
+   "images": 4,
+   "median_abs": 0.530209268518604,
+   "rms_inliers": 0.5438892088946716,
+   "within1": 0.7469679517582491,
+   "gross": 0.24219120536621722
+  },
+  "baseline_mps_K4_p3_period32": {
+   "label": "MPS period 32, ZNCC3",
+   "images": 4,
+   "median_abs": 32.327333813996034,
+   "rms_inliers": 1.159159882340556,
+   "within1": 0.2708516837184091,
+   "gross": 0.6636628497865709
+  },
+  "baseline_mps_K4_p3_period16": {
+   "label": "MPS period 16, ZNCC3",
+   "images": 4,
+   "median_abs": 32.07288357024487,
+   "rms_inliers": 2.4950503697818927,
+   "within1": 0.046209092756961855,
+   "gross": 0.8337624500304899
+  },
+  "baseline_sin_K4_p3": {
+   "label": "4-step phase shift, ZNCC3",
+   "images": 4,
+   "median_abs": 1.3061378446434446,
+   "rms_inliers": 1.847088918747603,
+   "within1": 0.5608103530049461,
+   "gross": 0.00016938816993021207
+  },
+  "baseline_gray_K4": {
+   "label": "Gray code 4 bit",
+   "images": 6,
+   "median_abs": 59.99999999999841,
+   "rms_inliers": 8.388779840396768e-13,
+   "within1": 0.44657497120401113,
+   "gross": 0.5534250287959889
+  },
+  "baseline_gray_K7": {
+   "label": "Gray code 7 bit",
+   "images": 9,
+   "median_abs": 1.893240859033682,
+   "rms_inliers": 2.3919243296886368,
+   "within1": 0.4008401653228538,
+   "gross": 0.0
+  },
+  "baseline_gray_K10": {
+   "label": "Gray code 10 bit",
+   "images": 12,
+   "median_abs": 0.43008243169546745,
+   "rms_inliers": 0.6364260407219402,
+   "within1": 0.9827901619350905,
+   "gross": 0.0
+  }
+ }
+}

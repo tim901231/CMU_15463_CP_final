@@ -1,0 +1,7 @@
+{
+ "gt_valid_start": 0.9202903891509434,
+ "gt_valid_end": 0.920176149764151,
+ "gt_drift_median_cols": 0.0255126953125,
+ "gt_drift_over1_frac": 5.634777848883308e-05,
+ "minutes": 1.1680711507797241
+}

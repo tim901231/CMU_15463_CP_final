@@ -1,0 +1,18 @@
+{
+ "camera": "gphoto",
+ "cam_index": 0,
+ "proj_width": 1920,
+ "proj_height": 1080,
+ "proj_x": 1512,
+ "proj_y": 0,
+ "col_scale": 2,
+ "settle": 0.36,
+ "n_avg": 2,
+ "crop": [
+  0,
+  0,
+  640,
+  424
+ ],
+ "work_width": null
+}

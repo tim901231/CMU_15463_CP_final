@@ -1,0 +1,100 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.890] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 3498 >>
+stream
+0 g 0 G
+BT /F1 14 Tf 42.52 785.20 Td (Projector-Camera Calibration Log  \(Optical SGD structured light\)) Tj ET
+BT /F1 9 Tf 42.52 756.85 Td (Date:) Tj ET
+0.567 w 67.323 754.016 m 552.756 754.016 l S
+BT /F1 9 Tf 42.52 734.17 Td (Camera model / lens / focal setting:) Tj ET
+0.567 w 221.102 731.339 m 552.756 731.339 l S
+BT /F1 9 Tf 42.52 711.50 Td (Projector model / resolution:) Tj ET
+0.567 w 186.378 708.661 m 552.756 708.661 l S
+BT /F1 9 Tf 42.52 688.82 Td (Exposure / gain / aperture \(LOCKED\):) Tj ET
+0.567 w 221.102 685.984 m 552.756 685.984 l S
+BT /F1 9 Tf 42.52 666.14 Td (Camera-projector baseline \(approx, mm\):) Tj ET
+0.567 w 235.984 663.307 m 552.756 663.307 l S
+BT /F1 9 Tf 42.52 643.46 Td (Working distance \(mm\):) Tj ET
+0.567 w 151.654 640.630 m 552.756 640.630 l S
+BT /F1 9 Tf 42.52 620.79 Td (Checkerboard: squares / inner corners / measured square \(mm\):) Tj ET
+0.567 w 345.118 617.953 m 552.756 617.953 l S
+BT /F1 9 Tf 42.52 598.11 Td (Calibration software \(e.g. Moreno-Taubin procam / OpenCV\):) Tj ET
+0.567 w 330.236 595.276 m 552.756 595.276 l S
+BT /F1 9 Tf 42.52 569.76 Td (Captures \(aim for 10-20 poses: tilt +/-30 deg, cover the whole shared field of view\)) Tj ET
+BT /F1 8 Tf 45.92 541.98 Td (#) Tj ET
+BT /F1 8 Tf 74.27 541.98 Td (Board pose \(tilt / position\)) Tj ET
+BT /F1 8 Tf 250.02 541.98 Td (Cam img) Tj ET
+BT /F1 8 Tf 301.04 541.98 Td (Gray-code set) Tj ET
+BT /F1 8 Tf 374.74 541.98 Td (Corners OK) Tj ET
+BT /F1 8 Tf 431.43 541.98 Td (Notes) Tj ET
+0.709 w 42.520 558.425 m 552.756 558.425 l S
+0.709 w 42.520 534.331 m 552.756 534.331 l S
+0.709 w 42.520 510.236 m 552.756 510.236 l S
+0.709 w 42.520 486.142 m 552.756 486.142 l S
+0.709 w 42.520 462.047 m 552.756 462.047 l S
+0.709 w 42.520 437.953 m 552.756 437.953 l S
+0.709 w 42.520 413.858 m 552.756 413.858 l S
+0.709 w 42.520 389.764 m 552.756 389.764 l S
+0.709 w 42.520 365.669 m 552.756 365.669 l S
+0.709 w 42.520 341.575 m 552.756 341.575 l S
+0.709 w 42.520 317.480 m 552.756 317.480 l S
+0.709 w 42.520 293.386 m 552.756 293.386 l S
+0.709 w 42.520 269.291 m 552.756 269.291 l S
+0.709 w 42.520 245.197 m 552.756 245.197 l S
+0.709 w 42.520 221.102 m 552.756 221.102 l S
+0.709 w 42.520 197.008 m 552.756 197.008 l S
+0.709 w 42.520 172.913 m 552.756 172.913 l S
+0.709 w 42.520 148.819 m 552.756 148.819 l S
+0.709 w 42.520 558.425 m 42.520 148.819 l S
+0.709 w 70.866 558.425 m 70.866 148.819 l S
+0.709 w 246.614 558.425 m 246.614 148.819 l S
+0.709 w 297.638 558.425 m 297.638 148.819 l S
+0.709 w 371.339 558.425 m 371.339 148.819 l S
+0.709 w 428.031 558.425 m 428.031 148.819 l S
+0.709 w 552.756 558.425 m 552.756 148.819 l S
+BT /F1 8 Tf 48.19 517.89 Td (1) Tj ET
+BT /F1 8 Tf 48.19 493.80 Td (2) Tj ET
+BT /F1 8 Tf 48.19 469.70 Td (3) Tj ET
+BT /F1 8 Tf 48.19 445.61 Td (4) Tj ET
+BT /F1 8 Tf 48.19 421.51 Td (5) Tj ET
+BT /F1 8 Tf 48.19 397.42 Td (6) Tj ET
+BT /F1 8 Tf 48.19 373.32 Td (7) Tj ET
+BT /F1 8 Tf 48.19 349.23 Td (8) Tj ET
+BT /F1 8 Tf 48.19 325.13 Td (9) Tj ET
+BT /F1 8 Tf 48.19 301.04 Td (10) Tj ET
+BT /F1 8 Tf 48.19 276.94 Td (11) Tj ET
+BT /F1 8 Tf 48.19 252.85 Td (12) Tj ET
+BT /F1 8 Tf 48.19 228.76 Td (13) Tj ET
+BT /F1 8 Tf 48.19 204.66 Td (14) Tj ET
+BT /F1 8 Tf 48.19 180.57 Td (15) Tj ET
+BT /F1 8 Tf 48.19 156.47 Td (16) Tj ET
+BT /F1 9 Tf 42.52 123.31 Td (Results:  camera RMS reproj. error ______ px    projector RMS ______ px    stereo RMS ______ px) Tj ET
+BT /F1 9 Tf 42.52 100.63 Td (Rectification checked \(epipolar lines horizontal\)?  [ ] yes    Max vertical misalignment ______ px) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000249 00000 n 
+0000003799 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+3869
+%%EOF

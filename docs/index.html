@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-Tuning Structured Light with Optical SGD</title>
+<meta name="description" content="Re-implementation of optical stochastic gradient descent for structured light on a consumer projector and a DSLR: training, comparisons with fixed codes, and interactive 3D results.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">15-463/663/862 Computational Photography · Final project · Chung-Ting Tsai</p>
+    <h1>Auto-Tuning Structured Light with Optical SGD</h1>
+    <p class="lead">I re-implemented <em>Auto-Tuning Structured Light by Optical Stochastic Gradient Descent</em>
+      (Chen, Mirdehghan, Fidler &amp; Kutulakos, CVPR 2020) on a consumer projector and a Nikon D3500, trained
+      4 projector patterns directly on the hardware, and compared them with classic codes on seven unseen scenes.</p>
+    <div class="stats">
+      <div class="stat"><b class="acc">14% → 65%</b><span>pixels with the exact projector column, after ~4 minutes of training</span></div>
+      <div class="stat"><b class="acc">Best</b><span>of all 4-image codes on every unseen scene</span></div>
+      <div class="stat"><b><span class="acc">96%</span> vs <span class="gray">99.5%</span></b><span>within 1 column on a plain plane: 4 learned images vs 12 Gray-code images</span></div>
+    </div>
+    <nav class="links">
+      <a href="#method">Method</a><a href="#training">Training</a><a href="#comparison">Comparison</a>
+      <a href="#viewer">3D viewer</a><a href="#limits">Limits</a>
+      <a href="https://github.com/tim901231/CMU_15463_CP_final">Code</a>
+      <a href="https://github.com/tim901231/CMU_15463_CP_final/blob/main/report/paper/report.pdf">Report (PDF)</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="method" class="wrap">
+  <h2>How it works</h2>
+  <p>Structured light finds, for every camera pixel, which projector column lit it; depth then follows by
+    triangulation. With only a few patterns it is not obvious what to project, and the best answer depends on the
+    projector, camera and optics. Optical SGD treats the patterns as trainable parameters and optimizes them on the
+    real system:</p>
+  <ol class="loop">
+    <li>Project the 4 patterns</li>
+    <li>Capture images with the camera</li>
+    <li>Decode with ZNCC and compare with a 40-pattern phase-shifting ground truth</li>
+    <li class="hi">Update the patterns with the gradient</li>
+  </ol>
+  <p>The gradient needs the derivative of the captured image with respect to the projected pattern. Instead of
+    modelling blur, gamma and noise, it is <b>measured optically</b>: project a slightly changed pattern and look at
+    how the image changes. In simulation, training without this measured Jacobian reached only 31% instead of 87%.</p>
+</section>
+
+<section id="training" class="wrap">
+  <h2>Training on the real system</h2>
+  <p>Each frame shows the current patterns, a captured image and the error map (green: exact column, yellow: off
+    by one, red: wrong). Drag the slider or press play.</p>
+  <div class="tabs" id="run-tabs" role="tablist"></div>
+  <p class="muted" id="run-desc"></p>
+  <div class="train-grid">
+    <figure class="frame">
+      <img id="train-frame" alt="Training snapshot: patterns, captured image and error map">
+      <div class="controls">
+        <button id="play" aria-label="Play">▶</button>
+        <input id="frame-slider" type="range" min="0" value="0" aria-label="Training iteration">
+        <span id="frame-label" class="mono"></span>
+      </div>
+    </figure>
+    <div class="chart-box"><canvas id="curve" aria-label="Accuracy during training"></canvas></div>
+  </div>
+  <figure class="narrow">
+    <img id="evolution" alt="How the 4 patterns changed during training" loading="lazy">
+    <figcaption>How the four patterns change during training (top to bottom: early to late).</figcaption>
+  </figure>
+</section>
+
+<section id="comparison" class="wrap">
+  <h2>Comparison on unseen scenes</h2>
+  <p>None of these scenes was used for training. Every method was captured in the same session and scored against
+    the same ground truth. Bars show the share of object pixels whose depth is within 1 projector column of the
+    ground truth. <span class="acc">Orange</span>: learned patterns, <span class="gray">blue</span>: Gray code,
+    grey: other codes. The number after each name is how many images it projects.</p>
+  <div class="tabs" id="scene-tabs" role="tablist"></div>
+  <div class="cmp-grid">
+    <figure><img id="scene-photo" alt="Scene under white light; magenta marks the scored object pixels">
+      <figcaption id="scene-desc"></figcaption></figure>
+    <div class="chart-box tall"><canvas id="bars" aria-label="Accuracy per method"></canvas></div>
+  </div>
+  <figure id="depthcmp-fig">
+    <img id="depthcmp" alt="Relative depth of the objects for every method" loading="lazy">
+    <figcaption>Relative depth of the objects for every method, same colour scale. White: impossible depths
+      (gross decoding errors).</figcaption>
+  </figure>
+  <h3>Where do errors happen?</h3>
+  <div class="two">
+    <figure><img src="img/board_learned.jpg" alt="Error map of the learned patterns on the training board" loading="lazy">
+      <figcaption>Learned patterns on the training board: 65% exact.</figcaption></figure>
+    <figure><img src="img/board_random.jpg" alt="Error map of random patterns on the training board" loading="lazy">
+      <figcaption>Random patterns, same decoder: 47% exact. Errors follow the dark texture cells.</figcaption></figure>
+  </div>
+</section>
+
+<section id="viewer" class="wrap">
+  <h2>3D viewer</h2>
+  <p>Relative depth (projector columns in front of the board; no metric calibration). Left: ground truth from 40
+    patterns. Right: the method you pick. Drag to rotate, scroll to zoom; both views move together.</p>
+  <div class="viewer-controls">
+    <label>Scene <select id="v-scene"></select></label>
+    <label>Right view <select id="v-method"></select></label>
+    <label>Colour <select id="v-color"><option value="depth">Depth</option><option value="photo">Photo</option></select></label>
+    <label>Depth × <input id="v-depth" type="range" min="0.3" max="3" step="0.1" value="1.2"></label>
+    <label>Point size <input id="v-size" type="range" min="1" max="5" step="0.5" value="2"></label>
+    <label class="chk"><input id="v-rotate" type="checkbox" checked> Auto-rotate</label>
+  </div>
+  <div class="viewers">
+    <div class="view"><div class="vlabel" id="v-left-label">Ground truth</div><canvas id="v-left"></canvas></div>
+    <div class="view"><div class="vlabel acc" id="v-right-label"></div><canvas id="v-right"></canvas></div>
+  </div>
+  <p class="muted" id="v-note"></p>
+</section>
+
+<section id="limits" class="wrap">
+  <h2>Limits</h2>
+  <ul class="cards">
+    <li><b>Dark surfaces.</b> On the dark hat, 4-image codes reach only 35–38% (learned) while 10-bit Gray code
+      keeps 93%: four grey values are not enough to tell 960 columns apart when there is little light.</li>
+    <li><b>Changed optics.</b> After defocusing the projector, the learned patterns dropped from 96% to 50% on the
+      plane (Gray code: 99.5% to 89%). They were tuned for the sharp projector; the fix is to re-train, which is
+      what optical auto-tuning is for (not done here).</li>
+    <li><b>Training on objects did not help.</b> exp3, trained with objects in the scene, is within about 1.5
+      points of exp2 everywhere: the patterns mostly learn the projector and camera, not the scene.</li>
+    <li><b>Relative depth only.</b> Without a camera–projector calibration, depth is in projector columns.</li>
+  </ul>
+  <p class="muted">All code was written for this project. Hardware: S2-TEK 1920×1080 projector (960 pattern columns),
+    Nikon D3500 live view over USB (640×424), printed random texture board.</p>
+</section>
+</main>
+<footer class="wrap muted">Chung-Ting Tsai · Carnegie Mellon University · 2026</footer>
+</body>
+</html>
