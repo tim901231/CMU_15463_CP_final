@@ -415,15 +415,15 @@ Without calibration, I compute \emph{relative depth}: the decoded projector colu
 It is zero on the board and grows the further a point sticks out towards the camera (for small depths it is roughly
 proportional to the distance in front of the board). The units are projector columns, not millimetres. Getting metric
 depth would need a full camera--projector calibration, which I left for future work. Fig.~\ref{fig:depth} shows the
-relative depth of the mugs for every method and Fig.~\ref{fig:3d} 3D point clouds of three scenes. The project
-website shows the same point clouds as interactive 3D views next to the ground truth. The front of the
+relative depth of the mugs for every method and Fig.~\ref{fig:3d} 3D point clouds of three scenes (the video and the project website show
+them rotating in 3D). The front of the
 cap, the mugs and the figures sit about 90--120 columns in front of the board, and their curved shapes are clearly
-visible. Rotating versions of these point clouds are shown in the video. With 4 learned patterns the overall
+visible. With 4 learned patterns the overall
 shape is right, but there are holes and speckles where decoding failed (dark logos, shadows near edges, thin handles).
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/scene2_depth_comparison.png}
+  \includegraphics[width=0.8\linewidth]{figures/scene2_depth_comparison_crop.png}
   \caption{Relative depth of the mugs for every method on the same colour scale. White marks impossible depths
   (gross decoding errors).}
   \label{fig:depth}
@@ -431,9 +431,9 @@ shape is right, but there are holes and speckles where decoding failed (dark log
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.49\linewidth]{figures/scene1_3d.png}\hfill
-  \includegraphics[width=0.49\linewidth]{figures/scene2_3d.png}\\[2pt]
-  \includegraphics[width=0.49\linewidth]{figures/scene3_3d.png}
+  \includegraphics[width=0.44\linewidth]{figures/scene1_3d_crop.png}\hspace{0.02\linewidth}
+  \includegraphics[width=0.44\linewidth]{figures/scene2_3d_crop.png}\\[2pt]
+  \includegraphics[width=0.44\linewidth]{figures/scene3_3d_crop.png}
   \caption{3D point clouds (relative depth) of the cap, the mugs and the figures. Left in each: ground truth from 40 patterns;
   right: learned patterns, 4 images, with a $5\times5$ median filter.}
   \label{fig:3d}
@@ -452,10 +452,10 @@ shape is right, but there are holes and speckles where decoding failed (dark log
         the paper's view that the patterns should be re-tuned whenever the hardware setup changes.
   \item \textbf{Simple decoder.} I only used the ZNCC decoder; the paper's best results use a small learned neural
         network on top (ZNCC-NN), which would likely help with the all-or-nothing errors.
-  \item \textbf{Hardware limits.} Live view gives only $640\times424$ JPEG images, so the camera has fewer pixels than
-        there are projector columns, and JPEG compression adds noise. Full-resolution RAW captures would be better but
-        much slower.
-  \item \textbf{Relative depth only.} Without calibration the 3D output is in projector-column units.
+  \item \textbf{Low camera resolution.} For speed I used the $640\times424$ JPEG live view, so one projector column
+        covers only about 0.7 camera pixels and JPEG adds noise. This hurts small, detailed objects most: near edges
+        the 3-pixel ZNCC window mixes two depths, which is one reason the figures (53\% within one column) did worse
+        than the mugs (68--70\%) and the plane (96\%). Full-resolution RAW photos would help but make training much slower.
   \item \textbf{Single runs.} Each training configuration was run once; repeated evaluations on the same scene agree
         within about 1 point, but training runs could vary more.
 \end{itemize}
@@ -470,7 +470,7 @@ plane they came close to a 12-image Gray code (96\% against 99.5\% within one co
 better on dark and textured objects. The method's strength is getting the most out of very few patterns; its main
 weaknesses in my setup were low signal on dark surfaces and sensitivity to changes in the optics after training.
 Natural next steps are re-training under defocus, adding the neural decoder, and calibrating the system to get
-metric depth.
+metric depth instead of relative depth in projector columns.
 
 \begin{acks}
 I used Claude Code, Anthropic's AI coding assistant, throughout this project. Under my direction it wrote most of
