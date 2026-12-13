@@ -25,3 +25,7 @@ report/paper/*.fdb_latexmk
 report/paper/*.fls
 report/paper/*.out
 report/paper/*.synctex.gz
+
+# original phone files (cleaned, smaller copies are in media/)
+/2026*.jpg
+/2026*.mp4

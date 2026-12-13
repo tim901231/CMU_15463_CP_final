@@ -5,9 +5,7 @@
 The narration below is also in each slide's **speaker notes**, so you can read it in Presenter View while recording.
 
 ## Before recording
-- **Slide 4 needs your rig photo.** In PowerPoint, click the empty picture placeholder on the left of slide 4
-  ("Insert a photo of the rig") and pick your phone photo of the projector, D3500, textured wall and shelf.
-- Slides 5, 8 and 9 contain videos (training, 3D mugs, 3D figures). In the slideshow, click a video to play it, or
+- Slides 4, 5, 8 and 9 contain videos (rig clips, training, 3D mugs, 3D figures). In the slideshow, click a video to play it, or
   set it to start by itself: select the video → Playback tab → Start: Automatically.
 - The bottom-right corner is kept fairly empty, so a webcam overlay fits there.
 - If you edit slides by hand in PowerPoint, do not re-run `build_deck.js` afterwards: it would overwrite your edits.
@@ -38,9 +36,9 @@ Four-step loop (project → capture → decode and compare → update), the "key
 **Say:** "The paper treats the four patterns as trainable parameters, like the weights of a neural network. Each step projects the patterns, captures images, decodes them, and compares the result with a ground-truth correspondence. To get the gradient we need to know how the image changes when a pattern changes. Instead of modelling the optics, the method simply measures it: it projects slightly changed patterns and looks at the difference. Because of this optical Jacobian, the patterns adapt to the real system automatically."
 
 ## [4] My setup (1:20–1:45)
-**Insert your rig photo here** (picture placeholder on the left) + four number cards.
+Your rig photo, two short phone clips (the rig projecting a pattern; the textured board), four number cards.
 
-**Say:** "Here is my setup: a consumer projector, a Nikon D3500 controlled over USB, and a wall covered with a printed random texture to train on. Objects go on the shelf in front of it. I wrote all of the software myself: projector and camera control, the optical Jacobian, the decoder, and a phase-shifting ground truth with 40 patterns."
+**Say:** "Here is my setup: a consumer projector on the desk, a Nikon D3500 on a tripod controlled over USB from my laptop, and a wall covered with a printed random texture to train on. Objects go on the shelf in front of it. I wrote all of the software myself: projector and camera control, the optical Jacobian, the decoder, and a phase-shifting ground truth with 40 patterns."
 
 ## [5] Training: 14% → 65% in four minutes (1:45–2:15)
 Training video (patterns, camera image, error map), accuracy curve, ablation card.

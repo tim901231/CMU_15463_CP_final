@@ -1,7 +1,6 @@
 % ---------------------------------------------------------------------------
 % Report body. Paste/\input this into the course Overleaf "research note" template.
 % Figures are expected in figures/ (run report/collect_figures.sh to fill it).
-% Lines marked TODO still need your input (rig photo).
 % ---------------------------------------------------------------------------
 
 \section{Introduction}
@@ -109,7 +108,7 @@ reliable method (multi-frequency phase shifting) that is measured on the same sc
 
 \subsection{Hardware setup}
 
-% TODO: add a photo of the rig (phone photo of projector + camera + board).
+Fig.~\ref{fig:rig} shows the setup.
 \begin{itemize}
   \item \textbf{Projector:} a consumer ``S2-TEK'' projector at $1920\times1080$, connected to a MacBook as an
         extended display. Patterns are drawn in a full-screen OpenCV window.
@@ -117,10 +116,19 @@ reliable method (multi-frequency phase shifting) that is measured on the same sc
         ($640\times424$ JPEG) instead of taking full photos: it is fast (about 25 frames/s) and does not wear out
         the shutter. The camera is in manual mode (1/30\,s, f/5.3, ISO 400, manual focus).
   \item \textbf{Scene:} a wall about 1\,m from the projector, covered with a printed random texture
-        (16 sheets) so that every part of the image has detail. Test objects are placed on a shelf in front of it.
+        (printed sheets) so that every part of the image has detail. Test objects are placed on a shelf in front of it.
   \item \textbf{Resolution:} each pattern column is 2 projector pixels wide, so $N=960$ columns.
         One column covers about 0.7 camera pixels.
 \end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figures/rig.jpg}
+  \caption{The setup. Left: the Nikon D3500 on a tripod and the projector on the desk, driven by a laptop. Middle:
+  the rig projecting a Gray-code pattern onto the textured board. Right: the textured board under a projected
+  pattern, with a test object (the cap) below it.}
+  \label{fig:rig}
+\end{figure*}
 
 \subsection{Software}
 

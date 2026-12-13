@@ -175,19 +175,31 @@ s.addNotes("The paper treats the four patterns as trainable parameters, like the
   "difference. Because of this optical Jacobian, the patterns adapt to the real system automatically.");
 
 // 4. Setup
-s = pres.addSlide({ masterName: "PHOTO_RIGHT", sectionTitle: "Method" });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Method" });
 s.addText("My setup", { placeholder: "title" });
-const facts = [["960", "projector columns to tell apart"], ["640 × 424", "camera live view over USB"],
-  ["40", "patterns for the ground truth (phase shifting)"], ["100%", "own code: Python + PyTorch"]];
+const M = (f) => path.join(ROOT, "media", f);
+s.addImage({ path: M("rig_photo.jpg"), x: 0.5, y: 1.05, w: 2.7, h: 3.6, objectName: "rig photo" });
+s.addMedia({ type: "video", path: M("rig_projecting.mp4"), x: 3.4, y: 1.05, w: 2.025, h: 3.6,
+  cover: "data:image/jpeg;base64," + fs.readFileSync(M("rig_projecting_poster.jpg")).toString("base64"),
+  objectName: "video: rig projecting patterns" });
+s.addMedia({ type: "video", path: M("rig_board_to_rig.mp4"), x: 5.6, y: 1.05, w: 2.025, h: 3.6,
+  cover: "data:image/jpeg;base64," + fs.readFileSync(M("rig_board_to_rig_poster.jpg")).toString("base64"),
+  objectName: "video: board and rig" });
+T(s, "Camera on tripod, projector, laptop", { x: 0.5, y: 4.7, w: 2.7, h: 0.25, fontSize: 10, color: C.background2 });
+T(s, "Projecting a pattern", { x: 3.4, y: 4.7, w: 2.1, h: 0.25, fontSize: 10, color: C.background2 });
+T(s, "Textured board", { x: 5.6, y: 4.7, w: 2.1, h: 0.25, fontSize: 10, color: C.background2 });
+const facts = [["960", "projector columns"], ["640 × 424", "camera live view (USB)"],
+  ["40", "ground-truth patterns"], ["100%", "own code (Python, PyTorch)"]];
 facts.forEach(([big, small], i) => {
-  const y = 1.1 + i * 0.95;
-  card(s, 6.2, y, 3.3, 0.8, "fact " + (i + 1));
-  T(s, big, { x: 6.35, y, w: 1.35, h: 0.8, valign: "middle", fontSize: 22, bold: true, color: C.accent1 });
-  T(s, small, { x: 7.7, y, w: 1.7, h: 0.8, valign: "middle", fontSize: 12 });
+  const y = 1.05 + i * 0.85;
+  card(s, 7.85, y, 1.65, 0.75, "fact " + (i + 1));
+  T(s, [{ text: big, options: { fontSize: 18, bold: true, color: C.accent1, breakLine: true } },
+    { text: small, options: { fontSize: 10 } }], { x: 7.95, y, w: 1.5, h: 0.75, valign: "middle" });
 });
-s.addNotes("Here is my setup: a consumer projector, a Nikon D3500 controlled over USB, and a wall covered with a " +
-  "printed random texture to train on. Objects go on the shelf in front of it. I wrote all of the software myself: " +
-  "projector and camera control, the optical Jacobian, the decoder, and a phase-shifting ground truth with 40 patterns.");
+s.addNotes("Here is my setup: a consumer projector on the desk, a Nikon D3500 on a tripod controlled over USB from " +
+  "my laptop, and a wall covered with a printed random texture to train on. Objects go on the shelf in front of it. " +
+  "I wrote all of the software myself: projector and camera control, the optical Jacobian, the decoder, and a " +
+  "phase-shifting ground truth with 40 patterns.");
 
 // 5. Training
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Method" });
