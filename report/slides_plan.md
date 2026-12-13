@@ -38,7 +38,7 @@ Four-step loop (project → capture → decode and compare → update), the "key
 ## [4] My setup (1:20–1:45)
 Your rig photo, two short phone clips (the rig projecting a pattern; the textured board), four number cards.
 
-**Say:** "Here is my setup: a consumer projector on the desk, a Nikon D3500 on a tripod controlled over USB from my laptop, and a wall covered with a printed random texture to train on. Objects go on the shelf in front of it. I wrote all of the software myself: projector and camera control, the optical Jacobian, the decoder, and a phase-shifting ground truth with 40 patterns."
+**Say:** "Here is my setup: a consumer projector on the desk, a Nikon D3500 on a tripod controlled over USB from my laptop, and a wall covered with a printed random texture to train on. Objects go on the shelf in front of it. I wrote the software with the help of Claude Code, an AI coding assistant: projector and camera control, the optical Jacobian, the decoder, and a phase-shifting ground truth with 40 patterns."
 
 ## [5] Training: 14% → 65% in four minutes (1:45–2:15)
 Training video (patterns, camera image, error map), accuracy curve, ablation card.

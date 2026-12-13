@@ -23,7 +23,8 @@ captured image with respect to the projected pattern. The paper measures this de
 This way the optimization automatically adapts to everything the real system does
 (defocus, gamma, noise, ambient light, the camera's response), without having to model any of it.
 
-I built the whole pipeline from scratch with a consumer projector and a Nikon D3500 DSLR,
+I built the whole pipeline from scratch (with help from Claude Code; see the Acknowledgments) with a consumer
+projector and a Nikon D3500 DSLR,
 trained patterns for $K=4$ images, and compared them with fixed codes on several real scenes.
 My main contributions are:
 \begin{itemize}
@@ -37,6 +38,8 @@ My main contributions are:
         projector defocused) against random patterns, micro phase shifting, single-frequency phase shifting
         and Gray code.
   \item 3D output: relative depth maps and 3D point clouds of every test scene.
+  \item A project website (\url{https://tim901231.github.io/CMU_15463_CP_final/}) that shows the training process, the comparison on every scene, and
+        3D point clouds that can be rotated in the browser. The code is at \url{https://github.com/tim901231/CMU_15463_CP_final}.
 \end{itemize}
 
 \paragraph{Goals from the proposal.} My proposal set four minimum goals: (1) a stable capture pipeline with
@@ -45,7 +48,7 @@ captures with a simple, fixed decoder, (3) an evaluation of learned versus unopt
 patterns with the same capture budget on held-out scenes, and (4) code, 3D results, this report and a video.
 All four were reached. One planned step changed: I did not do a geometric camera--projector calibration, so the
 3D results are \emph{relative} depth (Section~\ref{sec:3d}) instead of metric point clouds. All code was written
-for this project; no existing Optical SGD code was used. Of the two stretch goals, I did a projector defocus
+for this project with the help of Claude Code (see the Acknowledgments); no existing Optical SGD code was used. Of the two stretch goals, I did a projector defocus
 experiment (evaluation only, without re-training; Section~\ref{sec:defocus}) but did not compare different
 pattern counts or train the decoder beyond its response curve.
 
@@ -411,7 +414,8 @@ Without calibration, I compute \emph{relative depth}: the decoded projector colu
 It is zero on the board and grows the further a point sticks out towards the camera (for small depths it is roughly
 proportional to the distance in front of the board). The units are projector columns, not millimetres. Getting metric
 depth would need a full camera--projector calibration, which I left for future work. Fig.~\ref{fig:depth} shows the
-relative depth of the mugs for every method and Fig.~\ref{fig:3d} 3D point clouds of three scenes. The front of the
+relative depth of the mugs for every method and Fig.~\ref{fig:3d} 3D point clouds of three scenes. The project
+website shows the same point clouds as interactive 3D views next to the ground truth. The front of the
 cap, the mugs and the figures sit about 90--120 columns in front of the board, and their curved shapes are clearly
 visible. Rotating versions of these point clouds are shown in the video. With 4 learned patterns the overall
 shape is right, but there are holes and speckles where decoding failed (dark logos, shadows near edges, thin handles).
@@ -466,6 +470,14 @@ better on dark and textured objects. The method's strength is getting the most o
 weaknesses in my setup were low signal on dark surfaces and sensitivity to changes in the optics after training.
 Natural next steps are re-training under defocus, adding the neural decoder, and calibrating the system to get
 metric depth.
+
+\begin{acks}
+I used Claude Code, Anthropic's AI coding assistant, throughout this project. Under my direction it wrote most of
+the code (projector and camera control, training, decoding, ground truth, evaluation and figure scripts), helped run
+and debug the experiments, built the project website and the presentation slides, and drafted much of the text of
+this report. I set up the hardware, placed and captured every scene, decided which experiments to run, and am
+responsible for the final content.
+\end{acks}
 
 % References (BibTeX entries in report/refs.bib):
 %   chen2020autotuning, gupta2012mps, (optionally) salvi2004, gupta2013structured

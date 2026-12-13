@@ -189,7 +189,7 @@ T(s, "Camera on tripod, projector, laptop", { x: 0.5, y: 4.7, w: 2.7, h: 0.25, f
 T(s, "Projecting a pattern", { x: 3.4, y: 4.7, w: 2.1, h: 0.25, fontSize: 10, color: C.background2 });
 T(s, "Textured board", { x: 5.6, y: 4.7, w: 2.1, h: 0.25, fontSize: 10, color: C.background2 });
 const facts = [["960", "projector columns"], ["640 × 424", "camera live view (USB)"],
-  ["40", "ground-truth patterns"], ["100%", "own code (Python, PyTorch)"]];
+  ["40", "ground-truth patterns"], ["Python", "+ PyTorch, with Claude Code"]];
 facts.forEach(([big, small], i) => {
   const y = 1.05 + i * 0.85;
   card(s, 7.85, y, 1.65, 0.75, "fact " + (i + 1));
@@ -198,7 +198,7 @@ facts.forEach(([big, small], i) => {
 });
 s.addNotes("Here is my setup: a consumer projector on the desk, a Nikon D3500 on a tripod controlled over USB from " +
   "my laptop, and a wall covered with a printed random texture to train on. Objects go on the shelf in front of it. " +
-  "I wrote all of the software myself: projector and camera control, the optical Jacobian, the decoder, and a " +
+  "I wrote the software with the help of Claude Code, an AI coding assistant: projector and camera control, the optical Jacobian, the decoder, and a " +
   "phase-shifting ground truth with 40 patterns.");
 
 // 5. Training
