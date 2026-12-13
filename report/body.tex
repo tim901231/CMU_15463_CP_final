@@ -249,8 +249,9 @@ had 69.8\% exact on its own training scene.
 
 Table~\ref{tab:board} compares all patterns on the training board with fresh ground truth.
 The learned patterns get 65\% exact, 18 points more than random patterns with the same decoder.
-For reference, the paper reports 67\% for its ZNCC decoder with $K=5$ on its own scene, so this result is
-in a similar range. Interestingly, exp1's patterns do just as well as exp2's when they are tested at ISO 400:
+For reference, the paper reports 67\% exact for its auto-tuned patterns with the same ZNCC3 decoder on a
+test scene (72\% with its neural decoder; Fig.~9 of the paper), so my result is in a similar range. The two numbers
+are not directly comparable, though: mine is measured on the training board, and the hardware differs. Interestingly, exp1's patterns do just as well as exp2's when they are tested at ISO 400:
 the gain from exp1 to exp2 came from the extra light, not from better training.
 
 \begin{table}[t]
