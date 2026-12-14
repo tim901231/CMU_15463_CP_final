@@ -31,3 +31,6 @@ report/paper/*.synctex.gz
 /2026*.mp4
 ~$*
 *.cut
+
+# submission zip built by export_3d.py
+deliverables/
